@@ -1,5 +1,5 @@
 """Model `moderation_logs` — uma linha por análise do agente de moderação
-(IA-01, ADR-0013 proposto).
+(IA-01, ADR-0013).
 
 Guarda a decisão, as categorias, quem publicou, de onde veio a decisão
 (`source`: o modelo usado, `none` ou `fallback`) e quanto demorou.

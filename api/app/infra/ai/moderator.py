@@ -1,4 +1,4 @@
-"""Contrato do agente de moderação (IA-01, ADR-0013 proposto).
+"""Contrato do agente de moderação (IA-01, ADR-0013).
 
 Qualquer implementação recebe a foto e/ou o texto mais o contexto e devolve
 um `ModerationOutcome`. As implementações **não lançam exceção** por falha do

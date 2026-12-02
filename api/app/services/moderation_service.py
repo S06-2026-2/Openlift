@@ -1,4 +1,4 @@
-"""Moderação de conteúdo antes da publicação (IA-01, ADR-0013 proposto).
+"""Moderação de conteúdo antes da publicação (IA-01, ADR-0013).
 
 Fluxo de cada análise:
 1. monta o contexto (exercícios do treino comentado, bloqueios anteriores);

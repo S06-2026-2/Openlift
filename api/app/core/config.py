@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     # IA-01 — checagens de moderação por usuário (cada uma custa uma chamada à LLM)
     rate_limit_moderation: str = "30/minute"
 
-    # IA-01 / ADR-0013 (proposto) — agente de moderação. `none` desliga (testes,
+    # IA-01 / ADR-0013 — agente de moderação. `none` desliga (testes,
     # CI e desenvolvimento local); `gemini` chama a API do Google com a chave
     # MODERATION_API_KEY, que só existe no servidor.
     moderation_provider: str = Field(default="none", pattern=r"^(none|gemini)$")

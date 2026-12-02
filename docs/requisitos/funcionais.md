@@ -48,7 +48,7 @@ Fonte: [`docs/CONTEXTO.md` §7](../CONTEXTO.md#7-requisitos). Prioridade em MoSC
 | RF-33 | Ver perfil de outro usuário com estatísticas públicas | S |
 | RF-34 | Ranking semanal por volume entre seguidos | S |
 | RF-35 | Silenciar usuário | C |
-| RF-36 | Moderação de foto e comentário por agente de IA antes da publicação ([ADR-0013](../adr/0013-ia-no-produto-moderacao-de-conteudo.md), proposto) | S |
+| RF-36 | Moderação de foto e comentário por agente de IA antes da publicação ([ADR-0013](../adr/0013-ia-no-produto-moderacao-de-conteudo.md)) | S |
 
 ## Dashboard
 

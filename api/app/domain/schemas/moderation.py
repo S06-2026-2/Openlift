@@ -1,4 +1,4 @@
-"""Schemas da moderação de conteúdo (IA-01, ADR-0013 proposto).
+"""Schemas da moderação de conteúdo (IA-01, ADR-0013).
 
 `ModerationResult` é ao mesmo tempo o formato que o agente (LLM) é obrigado a
 devolver e a resposta de `POST /moderation/text`. Qualquer resposta do modelo

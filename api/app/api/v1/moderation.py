@@ -1,4 +1,4 @@
-"""Moderação de texto antes da publicação (IA-01, ADR-0013 proposto). Rota
+"""Moderação de texto antes da publicação (IA-01, ADR-0013). Rota
 fina: a regra fica em app/services/moderation_service.py.
 
 POST /moderation/text — analisa um comentário → 200 | 401 | 422 | 429

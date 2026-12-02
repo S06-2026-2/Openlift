@@ -1,6 +1,6 @@
 # IA-01 — Agente de moderação: critérios de aceite e roteiro de demo
 
-Decisão de arquitetura: [ADR-0013](../adr/0013-ia-no-produto-moderacao-de-conteudo.md) (**proposto**: só vale depois da aprovação do grupo).
+Decisão de arquitetura: [ADR-0013](../adr/0013-ia-no-produto-moderacao-de-conteudo.md) (aceito pelo grupo em 02/12/2026).
 
 ## Pré-requisitos
 

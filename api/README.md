@@ -82,7 +82,7 @@ Veja `.env.example`. No Docker elas já vêm do `docker-compose.yml`; o `.env` s
 | `MEDIA_DIR` | Pasta das fotos enviadas (padrão `media`, ignorada pelo git). **No staging, monte um volume persistente aqui**, senão as fotos somem a cada deploy (ADR-0012) |
 | `RATE_LIMIT_AUTH` / `RATE_LIMIT_SOCIAL` / `RATE_LIMIT_ENABLED` | Rate limiting por IP (RNF-03): `/auth` (padrão `10/minute`) e `/social`, `/profiles`, `/media` (padrão `120/minute`). Acima disso, 429 `rate_limited` com `Retry-After`. O IP vem do primeiro `X-Forwarded-For` (API atrás de proxy no staging) |
 | `RATE_LIMIT_MODERATION` | Checagens do agente de moderação por **usuário** (padrão `30/minute`), em `POST /media` e `POST /moderation/text` |
-| `MODERATION_PROVIDER` | Agente de moderação (IA-01, ADR-0013 proposto): `none` (padrão; aprova tudo sem chamar ninguém) ou `gemini` |
+| `MODERATION_PROVIDER` | Agente de moderação (IA-01, ADR-0013): `none` (padrão; aprova tudo sem chamar ninguém) ou `gemini` |
 | `MODERATION_API_KEY` | Chave da API Gemini. Só no servidor. Com `gemini` e sem chave, toda análise vira `review` |
 | `MODERATION_MODELS` / `MODERATION_TIMEOUT_SECONDS` | Modelos tentados em ordem (padrão `gemini-3.5-flash-lite,gemini-flash-lite-latest`) e tempo total da análise (padrão `10`). Esgotou → `review` |
 

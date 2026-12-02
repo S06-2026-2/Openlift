@@ -8,7 +8,7 @@ Toda imagem é aberta pelo Pillow e salva de novo como WebP. Isso:
 - limita o lado maior a MAX_SIDE pixels.
 
 Antes de gravar, a foto já recodificada (sem EXIF) e a legenda passam pelo
-agente de moderação (IA-01, ADR-0013 proposto). `block` → 422
+agente de moderação (IA-01, ADR-0013). `block` → 422
 `inappropriate_content` e nada é salvo; `review` salva e fica registrado.
 """
 

@@ -1,4 +1,4 @@
-// IA-01 — Agente de moderação (ADR-0013, proposto).
+// IA-01 — Agente de moderação (ADR-0013).
 //
 // Antes de assinar um comentário (`kind 1111`), o app pergunta à API se o
 // texto pode ser publicado:

@@ -1,4 +1,4 @@
-"""Agente de moderação com a API Gemini (IA-01, ADR-0013 proposto).
+"""Agente de moderação com a API Gemini (IA-01, ADR-0013).
 
 Como a chamada é montada:
 

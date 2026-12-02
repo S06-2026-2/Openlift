@@ -1,7 +1,7 @@
 # ADR-0013 — IA no produto: agente de moderação de fotos e comentários
 
-- **Status:** Proposto. **Se aprovado, substitui parcialmente o [ADR-0008](0008-ia-como-ferramenta-de-desenvolvimento.md)** (só a frase "qualquer IA dentro do app está fora do escopo"; o resto do 0008 continua valendo).
-- **Data:** 02/12/2026
+- **Status:** Aceito. **Substitui parcialmente o [ADR-0008](0008-ia-como-ferramenta-de-desenvolvimento.md)** (só a frase "qualquer IA dentro do app está fora do escopo"; o resto do 0008 continua valendo).
+- **Data:** 02/12/2026 (proposto e aprovado pelo grupo)
 - **Requisitos relacionados:** RF-36 (novo), RNF-01, RNF-12, RNF-14
 - **Issue:** IA-01, agente de IA para moderar fotos e comentários antes da publicação
 
@@ -40,7 +40,7 @@
   - foto e texto passam a ser enviados ao Google (ver [`lgpd.md`](../lgpd.md)). Na camada gratuita, o Google pode usar o conteúdo para melhorar os produtos dele.
 - **Limite assumido:** o comentário não passa pelo backend, então o bloqueio protege o fluxo do app oficial, não a rede. Conteúdo já publicado não pode ser apagado dos relays, só escondido no OpenLift. Esconder no feed conteúdo de outros clientes é a evolução IA-02.
 - **Falso positivo e falso negativo existem.** `review` registra os casos duvidosos em `moderation_logs` para uma pessoa olhar. Ainda não há painel de revisão.
-- **Trabalho gerado, se aprovado:**
-  - mudar o status do ADR-0008 para "Substituído parcialmente pelo ADR-0013";
-  - ajustar a regra 6 do `AGENTS.md` e a frase do `CLAUDE.md` ("IA é ferramenta, nunca feature") para "IA no produto só via ADR; hoje, só a moderação do ADR-0013";
-  - configurar `MODERATION_PROVIDER=gemini` e `MODERATION_API_KEY` no Railway.
+- **Trabalho gerado:**
+  - ✅ status do ADR-0008 mudado para "Substituído parcialmente pelo ADR-0013";
+  - ✅ regra 6 do `AGENTS.md` e frase do `CLAUDE.md` ajustadas: IA no produto só com ADR; hoje, só a moderação deste ADR;
+  - ⬜ configurar `MODERATION_PROVIDER=gemini` e `MODERATION_API_KEY` no Railway (manual, ver [`runbook/subir-ambiente.md`](../runbook/subir-ambiente.md)).

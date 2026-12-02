@@ -8,7 +8,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ planejado · 💤 backlog (S/C sem spr
 
 | Tipo | Total | ✅ | 🟡 | ⬜ | 💤 |
 |---|---|---|---|---|---|
-| RF | 41 | 23 | 7 | 4 | 7 |
+| RF | 41 | 24 | 6 | 4 | 7 |
 | RNF | 14 | 5 | 7 | 2 | 0 |
 | RN | 9 | 4 | 1 | 3 | 1 |
 
@@ -45,7 +45,7 @@ Os requisitos **M** que ainda não estão feitos são o trabalho das Sprints 2 a
 | RF-33 | S | 🟡 | `feat/fe-perfil-social` · `feat/fe-posts` (ADR-0012) | Página de perfil por `@nome`: foto, bio, nome verificado, Seguir, grade de fotos (`kind 20`) e treinos publicados (`profile_screens.dart`). Faltam as estatísticas públicas | `app/test/features/social/profile_test.dart`, `posts_test.dart` |
 | RF-34 | S | ⬜ S4 | — | Tabela `rankings` (BE-03 #44) | — |
 | RF-35 | C | 💤 | — | — | — |
-| RF-36 | S | 🟡 | `feat/ia-01-moderacao` (ADR-0013 proposto) | Agente Gemini analisa foto (no `POST /media`) e comentário (`POST /moderation/text`) antes de publicar; `block` recusa com o motivo, falha vira `review`; decisões em `moderation_logs` sem o conteúdo (`moderation_service.py`, `gemini_moderator.py`, `moderation_repository.dart`). Parcial até o grupo aprovar o ADR-0013 | `api/tests/test_moderation.py`, `test_gemini_moderator.py`, `test_media_moderation.py`, `app/test/features/social/moderation_test.dart` |
+| RF-36 | S | ✅ | `feat/ia-01-moderacao` (ADR-0013) | Agente Gemini analisa foto (no `POST /media`) e comentário (`POST /moderation/text`) antes de publicar; `block` recusa com o motivo, falha vira `review`; decisões em `moderation_logs` sem o conteúdo (`moderation_service.py`, `gemini_moderator.py`, `moderation_repository.dart`) | `api/tests/test_moderation.py`, `test_gemini_moderator.py`, `test_media_moderation.py`, `app/test/features/social/moderation_test.dart` |
 | RF-40 | M | ✅ | `feat/be-stats` · `feat/sprint4-pendencias` (BE-11, FE-10) | Cards do Início: volume da semana com variação, treinos no mês e sequência (streak), de `GET /stats/volume` (`dashboard_overview.dart`, `stats_service.py`) | `api/tests/test_stats.py` (streak na virada de mês e semana), `app/test/features/dashboard/dashboard_test.dart` |
 | RF-41 | M | ✅ | `feat/be-stats` · `feat/fe-dashboard` | Mapa de calor grupo muscular × semana (8 semanas) no Início, com o grupo mais treinado no topo (`volume_heatmap_widget.dart`) | `app/test/features/dashboard/dashboard_test.dart`, `api/tests/test_stats.py` |
 | RF-42 | M | ✅ | `feat/be-stats` · `feat/fe-dashboard` · `feat/sprint4-pendencias` | Volume em barras com seletor Semanas (8) \| Meses (6), de `GET /stats/volume?group_by=week\|month` (`volume_chart.dart`) | `api/tests/test_stats.py`, `app/test/features/dashboard/dashboard_test.dart` |
