@@ -7,13 +7,20 @@
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
+
+  /// Códigos em que a frase do servidor (`detail`) é a melhor mensagem para
+  /// a tela. Ex.: o motivo dado pelo agente de moderação (IA-01).
+  static const Set<String> serverMessageCodes = {'inappropriate_content'};
 
   /// Mensagem pronta para exibir na tela.
   final String message;
 
   /// Status HTTP, quando a falha veio de uma resposta do servidor.
   final int? statusCode;
+
+  /// `code` do corpo `{detail, code}` da API, quando veio.
+  final String? code;
 
   /// Traduz um [DioException].
   ///
@@ -45,9 +52,22 @@ class ApiException implements Exception {
     if (status == null) {
       return const ApiException('Algo deu errado. Tente novamente.');
     }
+    final body = error.response?.data;
+    final code = body is Map ? body['code'] : null;
+    final detail = body is Map ? body['detail'] : null;
+    if (code is String &&
+        serverMessageCodes.contains(code) &&
+        detail is String &&
+        detail.trim().isNotEmpty) {
+      return ApiException(detail.trim(), statusCode: status, code: code);
+    }
+    final serverCode = code is String ? code : null;
     final override = overrides[status];
-    if (override != null) return ApiException(override, statusCode: status);
-    return ApiException(_messageFor(status), statusCode: status);
+    if (override != null) {
+      return ApiException(override, statusCode: status, code: serverCode);
+    }
+    return ApiException(_messageFor(status),
+        statusCode: status, code: serverCode);
   }
 
   static String _messageFor(int status) {

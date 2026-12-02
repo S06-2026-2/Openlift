@@ -15,6 +15,7 @@ import 'package:openlift/features/auth/data/auth_repository.dart';
 import 'package:openlift/features/auth/data/nostr_identity_service.dart';
 import 'package:openlift/features/dashboard/data/stats_repository.dart';
 import 'package:openlift/features/social/data/comment_service.dart';
+import 'package:openlift/features/social/data/moderation_repository.dart';
 import 'package:openlift/features/social/data/nostr_relay_service.dart';
 import 'package:openlift/features/social/data/photo_picker.dart';
 import 'package:openlift/features/social/data/post_service.dart';
@@ -25,6 +26,7 @@ import 'package:openlift/main.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/fake_moderation_repository.dart';
 import '../../helpers/fake_nostr_relay_service.dart';
 import '../../helpers/fake_profile_repository.dart';
 import '../../helpers/fake_stats_repository.dart';
@@ -107,6 +109,7 @@ void main() {
         auth: auth,
         identity: identity,
         relays: relays,
+        moderation: FakeModerationRepository(),
         clock: () => DateTime.fromMillisecondsSinceEpoch(500 * 1000),
       );
     }
@@ -187,6 +190,8 @@ void main() {
             nostrRelayServiceProvider.overrideWithValue(relays),
             profileRepositoryProvider.overrideWithValue(profiles),
             photoPickerProvider.overrideWithValue(_Picker()),
+            moderationRepositoryProvider
+                .overrideWithValue(FakeModerationRepository()),
           ],
           child: const OpenLiftApp(),
         ),

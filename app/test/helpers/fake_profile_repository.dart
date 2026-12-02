@@ -51,6 +51,13 @@ class FakeProfileRepository implements ProfileRepository {
   final List<ProfileInput> saved = [];
   final List<String> uploads = [];
 
+  /// Legendas enviadas junto com as fotos (analisadas pelo agente, IA-01).
+  final List<String?> captions = [];
+
+  /// Se definido, o "agente" recusa a foto com este motivo (422
+  /// `inappropriate_content`), como a API faz.
+  String? blockReason;
+
   /// Se definido, toda chamada falha com ele.
   ApiException? error;
 
@@ -132,9 +139,22 @@ class FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<UploadedMedia> uploadPhoto(Uint8List bytes, String filename) async {
+  Future<UploadedMedia> uploadPhoto(
+    Uint8List bytes,
+    String filename, {
+    String? caption,
+  }) async {
     _fail();
+    final reason = blockReason;
+    if (reason != null) {
+      throw ApiException(
+        reason,
+        statusCode: 422,
+        code: 'inappropriate_content',
+      );
+    }
     uploads.add(filename);
+    captions.add(caption);
     return UploadedMedia(
       url: 'http://api.test/media/${uploads.length}.webp',
       mimeType: 'image/webp',

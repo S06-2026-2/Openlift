@@ -1,12 +1,23 @@
 """Router agregado da v1 — montado em app/main.py com prefixo /api/v1.
 
 Rate limiting (OPS-05, RNF-03): `/auth` com `RATE_LIMIT_AUTH`; `/social`,
-`/profiles` e `/media` com `RATE_LIMIT_SOCIAL` (app/core/rate_limit.py).
+`/profiles`, `/media` e `/moderation` com `RATE_LIMIT_SOCIAL` (app/core/rate_limit.py).
+O agente de moderação (IA-01) tem ainda `RATE_LIMIT_MODERATION` por usuário.
 """
 
 from fastapi import APIRouter, Depends
 
-from app.api.v1 import auth, exercises, me, media, profiles, social, stats, workouts
+from app.api.v1 import (
+    auth,
+    exercises,
+    me,
+    media,
+    moderation,
+    profiles,
+    social,
+    stats,
+    workouts,
+)
 from app.core.rate_limit import rate_limit
 
 _auth_limit = [Depends(rate_limit("auth", "rate_limit_auth"))]
@@ -26,3 +37,6 @@ api_router.include_router(
     profiles.router, prefix="/profiles", tags=["profiles"], dependencies=_social_limit
 )
 api_router.include_router(media.router, prefix="/media", tags=["media"], dependencies=_social_limit)
+api_router.include_router(
+    moderation.router, prefix="/moderation", tags=["moderation"], dependencies=_social_limit
+)

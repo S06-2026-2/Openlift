@@ -42,6 +42,10 @@ services:
       ENV: development
       RUN_MIGRATIONS: "true"
       NOSTR_RELAYS: ${NOSTR_RELAYS:-wss://relay.damus.io,wss://nos.lol,wss://relay.primal.net}
+      # Agente de moderação (IA-01): desligado por padrão. Para ligar:
+      # MODERATION_PROVIDER=gemini MODERATION_API_KEY=... docker compose up -d
+      MODERATION_PROVIDER: ${MODERATION_PROVIDER:-none}
+      MODERATION_API_KEY: ${MODERATION_API_KEY:-}
     ports:
       - "8000:8000"
     volumes:

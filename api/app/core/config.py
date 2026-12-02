@@ -46,6 +46,22 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     rate_limit_auth: str = "10/minute"
     rate_limit_social: str = "120/minute"
+    # IA-01 — checagens de moderação por usuário (cada uma custa uma chamada à LLM)
+    rate_limit_moderation: str = "30/minute"
+
+    # IA-01 / ADR-0013 (proposto) — agente de moderação. `none` desliga (testes,
+    # CI e desenvolvimento local); `gemini` chama a API do Google com a chave
+    # MODERATION_API_KEY, que só existe no servidor.
+    moderation_provider: str = Field(default="none", pattern=r"^(none|gemini)$")
+    moderation_api_key: str | None = None
+    # Modelos tentados em ordem: se um falhar, vai para o próximo.
+    moderation_models: str = "gemini-2.5-flash-lite,gemini-2.5-flash"
+    # Tempo total da análise, somando as tentativas. Passou disso → "review".
+    moderation_timeout_seconds: float = Field(default=10.0, gt=0)
+
+    @property
+    def moderation_model_list(self) -> list[str]:
+        return [m.strip() for m in self.moderation_models.split(",") if m.strip()]
 
     @property
     def nostr_relay_urls(self) -> list[str]:
