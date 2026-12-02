@@ -54,8 +54,10 @@ class Settings(BaseSettings):
     # MODERATION_API_KEY, que só existe no servidor.
     moderation_provider: str = Field(default="none", pattern=r"^(none|gemini)$")
     moderation_api_key: str | None = None
-    # Modelos tentados em ordem: se um falhar, vai para o próximo.
-    moderation_models: str = "gemini-2.5-flash-lite,gemini-2.5-flash"
+    # Modelos tentados em ordem: se um falhar, vai para o próximo. `*-latest` é um
+    # apelido que o Google mantém apontando para o modelo atual (os 2.5 já não
+    # atendem chaves novas: 404).
+    moderation_models: str = "gemini-3.5-flash-lite,gemini-flash-lite-latest"
     # Tempo total da análise, somando as tentativas. Passou disso → "review".
     moderation_timeout_seconds: float = Field(default=10.0, gt=0)
 

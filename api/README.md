@@ -84,7 +84,7 @@ Veja `.env.example`. No Docker elas já vêm do `docker-compose.yml`; o `.env` s
 | `RATE_LIMIT_MODERATION` | Checagens do agente de moderação por **usuário** (padrão `30/minute`), em `POST /media` e `POST /moderation/text` |
 | `MODERATION_PROVIDER` | Agente de moderação (IA-01, ADR-0013 proposto): `none` (padrão; aprova tudo sem chamar ninguém) ou `gemini` |
 | `MODERATION_API_KEY` | Chave da API Gemini. Só no servidor. Com `gemini` e sem chave, toda análise vira `review` |
-| `MODERATION_MODELS` / `MODERATION_TIMEOUT_SECONDS` | Modelos tentados em ordem (padrão `gemini-2.5-flash-lite,gemini-2.5-flash`) e tempo total da análise (padrão `10`). Esgotou → `review` |
+| `MODERATION_MODELS` / `MODERATION_TIMEOUT_SECONDS` | Modelos tentados em ordem (padrão `gemini-3.5-flash-lite,gemini-flash-lite-latest`) e tempo total da análise (padrão `10`). Esgotou → `review` |
 
 ## Rotas (`/api/v1`)
 

@@ -147,6 +147,17 @@ def build_payload(
     }
 
 
+def provider_message(response: httpx.Response) -> str | None:
+    """`error.message` de uma resposta de erro do Gemini (ex.: "modelo não está mais
+    disponível"), para o log. Não contém conteúdo do usuário."""
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):
+        return None
+    message = error.get("message") if isinstance(error, dict) else None
+    return message[:300] if isinstance(message, str) else None
+
+
 def parse_response(body: Any) -> ModerationResult:
     """Resposta do `generateContent` → `ModerationResult`, ou `MalformedResponse`."""
     if not isinstance(body, dict):
@@ -239,7 +250,11 @@ class GeminiModerator:
                     last_error = f"http_{response.status_code}"
                     logger.warning(
                         "Moderação: modelo respondeu com erro",
-                        extra={"model": model, "status_code": response.status_code},
+                        extra={
+                            "model": model,
+                            "status_code": response.status_code,
+                            "provider_message": provider_message(response),
+                        },
                     )
                     continue
                 try:

@@ -5,6 +5,7 @@ dentro do prompt (prompt injection)."""
 
 import base64
 import json
+import logging
 from collections.abc import Callable
 from typing import Any
 
@@ -176,17 +177,36 @@ def test_falha_de_rede_vira_review() -> None:
     assert outcome.error == "network_ConnectError"
 
 
-def test_modelo_indisponivel_passa_para_o_proximo() -> None:
+def test_modelo_indisponivel_passa_para_o_proximo(caplog: pytest.LogCaptureFixture) -> None:
+    retired = "This model models/modelo-a is no longer available to new users."
+
     def responder(model: str) -> httpx.Response:
         if model == "modelo-a":
-            return httpx.Response(404, json={"error": "modelo não existe"})
+            return httpx.Response(404, json={"error": {"code": 404, "message": retired}})
         return httpx.Response(200, json=_answer("approve"))
 
     provider = Provider(responder)
-    outcome = _moderator(provider).check(context=TEXT_CONTEXT, text="x")
+    with caplog.at_level(logging.WARNING, logger="openlift.moderation"):
+        outcome = _moderator(provider).check(context=TEXT_CONTEXT, text="x")
 
     assert outcome.source == "modelo-b"
     assert provider.models == ["modelo-a", "modelo-b"]
+    # O log diz por que o modelo falhou (aqui: aposentado), sem precisar investigar.
+    assert caplog.records[0].provider_message == retired  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(503),
+        httpx.Response(500, json=["lista"]),
+        httpx.Response(400, json={"error": "texto solto"}),
+    ],
+)
+def test_erro_sem_mensagem_do_provedor_nao_quebra_o_log(response: httpx.Response) -> None:
+    from app.infra.ai.gemini_moderator import provider_message
+
+    assert provider_message(response) is None
 
 
 def test_todos_os_modelos_fora_do_ar_vira_review() -> None:
