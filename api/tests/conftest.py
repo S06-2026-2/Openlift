@@ -81,6 +81,20 @@ def _reset_rate_limit() -> Generator[None, None, None]:
     rate_limit.reset()
 
 
+@pytest.fixture(autouse=True)
+def _moderation_off() -> Generator[None, None, None]:
+    """Agente de moderação desligado em todo teste (IA-01), mesmo que o ambiente
+    tenha `MODERATION_PROVIDER=gemini` (ex.: o `.env` do compose): nenhum teste
+    chama a LLM de verdade nem gasta a cota da chave."""
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    original = (settings.moderation_provider, settings.moderation_api_key)
+    settings.moderation_provider, settings.moderation_api_key = "none", None
+    yield
+    settings.moderation_provider, settings.moderation_api_key = original
+
+
 @pytest.fixture()
 def db_session() -> Generator[Session, None, None]:
     """Cria todas as tabelas, abre uma sessão limpa e derruba tudo ao final."""

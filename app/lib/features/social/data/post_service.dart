@@ -15,6 +15,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/data/nostr_identity_service.dart';
 import '../domain/like_model.dart';
 import '../domain/photo_post.dart';
+import 'moderation_repository.dart' show PublishStage;
 import 'network_workouts_service.dart' show RelaysUnavailableException;
 import 'nostr_relay_service.dart';
 import 'photo_picker.dart';
@@ -66,10 +67,22 @@ class PostService {
 
   String get _relayHint => _relays.relays.isEmpty ? '' : _relays.relays.first;
 
-  /// Envia a foto e publica o `kind 20`. Lança `ApiException` se a foto for
-  /// recusada e [PostPublishException] se nenhum relay aceitar.
-  Future<PhotoPost> publish(PickedPhoto photo, String caption) async {
-    final media = await _profiles.uploadPhoto(photo.bytes, photo.name);
+  /// Envia a foto e publica o `kind 20`. A API passa a foto e a legenda pelo
+  /// agente de moderação (IA-01) antes de salvar. Lança `ApiException` se a
+  /// foto for recusada (no caso do agente, com o motivo dele) e
+  /// [PostPublishException] se nenhum relay aceitar.
+  Future<PhotoPost> publish(
+    PickedPhoto photo,
+    String caption, {
+    void Function(PublishStage stage)? onStage,
+  }) async {
+    onStage?.call(PublishStage.analyzing);
+    final media = await _profiles.uploadPhoto(
+      photo.bytes,
+      photo.name,
+      caption: caption,
+    );
+    onStage?.call(PublishStage.publishing);
     final me = await _auth.fetchMe();
     final signer = await _identity.signerFor(me.id);
     final event = signer.sign(PhotoPostEvent.build(

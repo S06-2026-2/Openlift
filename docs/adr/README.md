@@ -15,11 +15,12 @@ A tabela-resumo vigente fica em [`docs/CONTEXTO.md` §5](../CONTEXTO.md#5-decis�
 | [0005](0005-identidade-nostr.md) | Identidade NOSTR invisível ao usuário | Aceito |
 | [0006](0006-custodia-da-chave-por-plataforma.md) | Custódia da chave por plataforma | Aceito |
 | [0007](0007-relays.md) | Relays públicos, depois relay próprio | Aceito |
-| [0008](0008-ia-como-ferramenta-de-desenvolvimento.md) | IA é ferramenta de desenvolvimento, nunca feature | Aceito |
+| [0008](0008-ia-como-ferramenta-de-desenvolvimento.md) | IA é ferramenta de desenvolvimento, nunca feature | Substituído parcialmente pelo 0013 |
 | [0009](0009-mapa-de-check-in-fora-do-escopo.md) | Mapa de check-in fora do escopo obrigatório | Aceito |
 | [0010](0010-gates-de-qualidade-progressivos.md) | Gates de qualidade progressivos | Aceito |
 | [0011](0011-worker-de-sincronizacao.md) | Worker de sincronização com APScheduler, sem Redis | Aceito |
 | [0012](0012-rede-social-perfil-fotos-comentarios.md) | Rede social com perfil, fotos e comentários | Proposto |
+| [0013](0013-ia-no-produto-moderacao-de-conteudo.md) | IA no produto: agente de moderação (substitui parcialmente o 0008) | Aceito |
 
 ## Como escrever um ADR novo
 

@@ -81,6 +81,10 @@ Veja `.env.example`. No Docker elas já vêm do `docker-compose.yml`; o `.env` s
 | `PUBLIC_BASE_URL` | URL pública da API (padrão `http://localhost:8000`): domínio do NIP-05 (`usuario@host`) e base das URLs de foto (ADR-0012) |
 | `MEDIA_DIR` | Pasta das fotos enviadas (padrão `media`, ignorada pelo git). **No staging, monte um volume persistente aqui**, senão as fotos somem a cada deploy (ADR-0012) |
 | `RATE_LIMIT_AUTH` / `RATE_LIMIT_SOCIAL` / `RATE_LIMIT_ENABLED` | Rate limiting por IP (RNF-03): `/auth` (padrão `10/minute`) e `/social`, `/profiles`, `/media` (padrão `120/minute`). Acima disso, 429 `rate_limited` com `Retry-After`. O IP vem do primeiro `X-Forwarded-For` (API atrás de proxy no staging) |
+| `RATE_LIMIT_MODERATION` | Checagens do agente de moderação por **usuário** (padrão `30/minute`), em `POST /media` e `POST /moderation/text` |
+| `MODERATION_PROVIDER` | Agente de moderação (IA-01, ADR-0013): `none` (padrão; aprova tudo sem chamar ninguém) ou `gemini` |
+| `MODERATION_API_KEY` | Chave da API Gemini. Só no servidor. Com `gemini` e sem chave, toda análise vira `review` |
+| `MODERATION_MODELS` / `MODERATION_TIMEOUT_SECONDS` | Modelos tentados em ordem (padrão `gemini-3.5-flash-lite,gemini-flash-lite-latest`) e tempo total da análise (padrão `10`). Esgotou → `review` |
 
 ## Rotas (`/api/v1`)
 
@@ -109,7 +113,8 @@ Tudo exige `Authorization: Bearer <access_token>`, exceto `/auth/*`, `/health` e
 | GET | `/profiles` | `?pubkeys=a&pubkeys=b` (até 100): perfis dessas chaves, para nome e foto no feed |
 | GET | `/profiles/{username}` | Perfil público pelo nome (com ou sem `@`); inexistente → 404 |
 | GET | `/.well-known/nostr.json` | NIP-05 (fora de `/api/v1`, público, CORS `*`): `?name=ana` → `{"names": {"ana": "<pubkey hex>"}}` |
-| POST | `/media` | Envia foto (multipart, campo `file`): JPEG/PNG/WebP até 5 MB, recodificada como WebP **sem EXIF/GPS**, lado maior até 1600 px. 201 com `{url, mime_type, width, height, size_bytes, sha256}` para a tag `imeta`. > 5 MB → 413; outro formato → 415 |
+| POST | `/media` | Envia foto (multipart, campo `file`): JPEG/PNG/WebP até 5 MB, recodificada como WebP **sem EXIF/GPS**, lado maior até 1600 px. 201 com `{url, mime_type, width, height, size_bytes, sha256}` para a tag `imeta`. > 5 MB → 413; outro formato → 415. Campo opcional `caption`: a foto e a legenda passam pelo agente de moderação; conteúdo impróprio → 422 `inappropriate_content` com o motivo em `detail`, e nada é salvo |
+| POST | `/moderation/text` | Analisa um comentário antes de o app assinar (`{text, event_id?}`): sempre 200 com `{decision: approve\|review\|block, categories, reason}`. Falha do provedor → `review`. O texto não é guardado nem logado |
 | GET | `/media/{arquivo}` | Foto pública (fora de `/api/v1`), com cache longo |
 | GET | `/social/likes` | Curtidas por treino publicado (`?event_ids=a&event_ids=b`, até 100): `[{event_id, count, liked_by_me}]`. Vem do cache `likes` do worker (pode atrasar um ciclo); id fora do formato → 422 `invalid_event_id`; mais de 100 → 422 `too_many_event_ids` |
 

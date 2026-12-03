@@ -41,25 +41,30 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "desconhecido"
 
 
+def enforce(group: str, setting: str, key: str) -> None:
+    """Conta uma requisição de `key` em `group`; passou do limite da
+    configuração `setting` (ex.: `"10/minute"`) → 429 com `Retry-After`."""
+    settings = get_settings()
+    if not settings.rate_limit_enabled:
+        return
+    item = parse(getattr(settings, setting))
+    if _limiter.hit(item, group, key):
+        return
+    reset_at, _ = _limiter.get_window_stats(item, group, key)
+    retry_after = max(1, math.ceil(reset_at - time.time()))
+    raise ApiError(
+        429,
+        "Muitas requisições em pouco tempo. Espere um pouco e tente de novo.",
+        "rate_limited",
+        {"Retry-After": str(retry_after)},
+    )
+
+
 def rate_limit(group: str, setting: str) -> Callable[[Request], None]:
-    """Dependência que limita `group` com o texto de limite da configuração
-    `setting` (ex.: `"10/minute"`), lido a cada requisição."""
+    """Dependência que limita `group` por IP com o limite da configuração
+    `setting`, lido a cada requisição."""
 
     def dependency(request: Request) -> None:
-        settings = get_settings()
-        if not settings.rate_limit_enabled:
-            return
-        item = parse(getattr(settings, setting))
-        key = client_ip(request)
-        if _limiter.hit(item, group, key):
-            return
-        reset_at, _ = _limiter.get_window_stats(item, group, key)
-        retry_after = max(1, math.ceil(reset_at - time.time()))
-        raise ApiError(
-            429,
-            "Muitas requisições em pouco tempo. Espere um pouco e tente de novo.",
-            "rate_limited",
-            {"Retry-After": str(retry_after)},
-        )
+        enforce(group, setting, client_ip(request))
 
     return dependency

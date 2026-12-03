@@ -123,6 +123,18 @@ A imagem da API publicada no GHCR usa o mesmo entrypoint: a cada deploy, o servi
 
 Sem esse serviço, o `/health` do staging mostra `worker.status: unknown` e os likes não são projetados.
 
+### Agente de moderação (IA-01)
+
+No serviço da API (`openlift-api`), em **Variables**:
+
+| Variável | Valor |
+|---|---|
+| `MODERATION_PROVIDER` | `gemini` |
+| `MODERATION_API_KEY` | uma chave da API Gemini (a mesma conta do `GEMINI_API_KEY` do CI serve) |
+| `MODERATION_MODELS` | opcional; padrão `gemini-3.5-flash-lite,gemini-flash-lite-latest` |
+
+O worker não precisa dessas variáveis. Sem `MODERATION_PROVIDER=gemini`, o agente fica desligado e aprova tudo. Com `gemini` mas sem chave, tudo vira `review` (publica e registra). Para conferir: envie uma foto pelo app e veja a linha `Moderação concluída` nos logs do serviço, com `source` igual ao nome do modelo.
+
 ## 5. Parar
 
 ```bash

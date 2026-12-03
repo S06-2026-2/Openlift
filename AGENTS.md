@@ -17,7 +17,7 @@ Quebrar qualquer uma delas é motivo para o PR ser recusado, mesmo com testes pa
 3. **ADR aceito não se reabre.** Se a tarefa parecer contradizer um ADR, pare e pergunte. Mudança de decisão é um ADR novo que substitui o antigo, aprovado pelo grupo.
 4. **Nada social existe só no Postgres.** Like, contagem e ranking vêm de evento assinado; as tabelas de agregação são cache reconstruível por replay ([ADR-0004](docs/adr/0004-onde-o-dado-vive.md)).
 5. **Escopo pequeno.** Uma issue, uma branch, um PR. Não junte mudanças não relacionadas, não refatore "de brinde", não adicione feature que a issue não pede.
-6. **IA é ferramenta, nunca feature.** Nada de IA dentro do produto ([ADR-0008](docs/adr/0008-ia-como-ferramenta-de-desenvolvimento.md)).
+6. **IA no produto só com ADR.** IA é ferramenta de desenvolvimento ([ADR-0008](docs/adr/0008-ia-como-ferramenta-de-desenvolvimento.md)). A única exceção é o agente de moderação de fotos e comentários ([ADR-0013](docs/adr/0013-ia-no-produto-moderacao-de-conteudo.md)). Qualquer outro recurso de IA dentro do app precisa de um ADR novo aprovado pelo grupo.
 7. **Nunca coloque segredo, chave ou dado pessoal** em código, prompt, log ou teste. O CI roda gitleaks.
 8. **Código sem teste não entra.** Todo comportamento novo vem com teste do caminho principal e dos critérios de aceite.
 9. **Sem geolocalização** de nenhum tipo (RNF-12, [ADR-0009](docs/adr/0009-mapa-de-check-in-fora-do-escopo.md)).

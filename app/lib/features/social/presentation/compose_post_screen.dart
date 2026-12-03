@@ -11,6 +11,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/error_banner.dart';
 import '../../../shared/widgets/page_layout.dart';
+import '../data/moderation_repository.dart'
+    show PublishStage, PublishStageLabel;
 import '../data/photo_picker.dart';
 import '../data/post_service.dart';
 import '../domain/photo_post.dart';
@@ -28,6 +30,7 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
   final _caption = TextEditingController();
   PickedPhoto? _photo;
   bool _publishing = false;
+  PublishStage? _stage;
   String? _error;
 
   @override
@@ -54,7 +57,13 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
       _error = null;
     });
     try {
-      await ref.read(postServiceProvider).publish(photo, _caption.text);
+      await ref.read(postServiceProvider).publish(
+        photo,
+        _caption.text,
+        onStage: (stage) {
+          if (mounted) setState(() => _stage = stage);
+        },
+      );
       if (!mounted) return;
       ref.invalidate(postsFeedProvider);
       final messenger = ScaffoldMessenger.of(context);
@@ -67,7 +76,12 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
     } on Object catch (e) {
       if (mounted) setState(() => _error = profileErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _publishing = false);
+      if (mounted) {
+        setState(() {
+          _publishing = false;
+          _stage = null;
+        });
+      }
     }
   }
 
@@ -169,6 +183,14 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
               isLoading: _publishing,
               onPressed: photo == null ? null : _publish,
             ),
+            if (_publishing && _stage != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _stage!.label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ),

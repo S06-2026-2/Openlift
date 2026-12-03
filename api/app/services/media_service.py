@@ -6,6 +6,10 @@ Toda imagem é aberta pelo Pillow e salva de novo como WebP. Isso:
 - descarta o EXIF, inclusive a posição GPS (RNF-12), depois de aplicar a
   rotação que ele indicava;
 - limita o lado maior a MAX_SIDE pixels.
+
+Antes de gravar, a foto já recodificada (sem EXIF) e a legenda passam pelo
+agente de moderação (IA-01, ADR-0013). `block` → 422
+`inappropriate_content` e nada é salvo; `review` salva e fica registrado.
 """
 
 import hashlib
@@ -22,6 +26,8 @@ from app.core.errors import ApiError
 from app.domain.models.media import Media
 from app.domain.models.user import User
 from app.domain.schemas.media import MediaOut
+from app.infra.ai.moderator import Moderator, NoopModerator
+from app.services import moderation_service
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_SIDE = 1600
@@ -64,13 +70,34 @@ def _reencode(data: bytes) -> tuple[bytes, int, int]:
         raise _unsupported() from exc
 
 
-def save_upload(db: Session, user: User, data: bytes, media_dir: Path) -> MediaOut:
+def save_upload(
+    db: Session,
+    user: User,
+    data: bytes,
+    media_dir: Path,
+    moderator: Moderator | None = None,
+    caption: str | None = None,
+) -> MediaOut:
     if not data:
         raise ApiError(422, "O arquivo enviado está vazio.", "empty_file")
     if len(data) > MAX_UPLOAD_BYTES:
         raise ApiError(413, "A foto pode ter no máximo 5 MB.", "file_too_large")
 
     encoded, width, height = _reencode(data)
+
+    # O agente vê a versão recodificada: a posição GPS não sai do servidor (RNF-12).
+    check = moderation_service.analyze(
+        db,
+        user,
+        moderator or NoopModerator(),
+        content_type="image",
+        text=caption,
+        image=encoded,
+        image_mime=OUTPUT_MIME,
+    )
+    if check.blocked:
+        moderation_service.record(db, user, check, content_type="image")
+        raise ApiError(422, check.result.reason, "inappropriate_content")
     digest = hashlib.sha256(encoded).hexdigest()
     filename = f"{uuid.uuid4().hex}.webp"
 
@@ -94,6 +121,7 @@ def save_upload(db: Session, user: User, data: bytes, media_dir: Path) -> MediaO
         db.rollback()
         path.unlink(missing_ok=True)
         raise
+    moderation_service.record(db, user, check, content_type="image", media_id=media.id)
 
     return MediaOut(
         url=public_url(filename),

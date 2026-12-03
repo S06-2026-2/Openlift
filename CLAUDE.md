@@ -78,7 +78,7 @@ Uma história só está pronta quando:
 - Nunca colar segredo, chave privada ou dado pessoal em prompt.
 - Código gerado sem teste não é aceito.
 - Escopo pequeno: uma tarefa, um arquivo, contexto explícito por vez — não peça "implementa a feature inteira".
-- IA é ferramenta de desenvolvimento, nunca feature do produto (ver ADR-008 em `docs/adr/`).
+- IA é ferramenta de desenvolvimento (ADR-008). Dentro do produto, só o agente de moderação de fotos e comentários (ADR-013); qualquer outra IA no app precisa de um ADR novo aprovado pelo grupo.
 
 ### Decisões já fechadas
 

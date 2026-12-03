@@ -18,6 +18,8 @@
 | Treino publicado (`kind 1301`), foto (`kind 20`), comentário (`kind 1111`), like (`kind 7`), seguidos (`kind 3`) | Relays NOSTR (`relay.damus.io`, `nos.lol`, `relay.primal.net`, configuráveis) | Público | **Não**: ver §3 |
 | Cache de likes (`likes`) | Postgres, reconstruído a partir dos relays (ADR-0004) | Contagem pública pela API | Sim, mas volta no próximo ciclo enquanto o evento existir no relay |
 | Heartbeat do worker (`worker_heartbeats`) | Postgres | Público em `/health` | Não contém dado pessoal |
+| Foto (já sem EXIF), legenda e texto do comentário **enviados para análise** (IA-01, ADR-0013) | API Gemini (Google, fora do Brasil), só durante a análise; nada fica no nosso banco | Google | O nosso lado não guarda; o que o Google retém segue os termos da API (na camada gratuita, o conteúdo pode ser usado para melhorar os produtos dele) |
+| Decisões da moderação (`moderation_logs`): decisão, categorias, motivo, autor, duração | Postgres | Só o backend | Sim (apagadas junto com a conta, `ON DELETE CASCADE`); não guardam o texto nem a imagem |
 
 ## 2. O que já está implementado a favor da privacidade
 
@@ -26,6 +28,7 @@
 - **Treino é privado por padrão.** Publicar é uma escolha por treino (RF-21). A primeira publicação mostra um consentimento explícito de que o conteúdo fica público e não pode ser apagado da rede (FE-05, RNF-12).
 - **Sem geolocalização** (RNF-12, ADR-0009). O app não pede localização. O backend **recodifica toda foto** recebida, o que descarta o EXIF (onde fica o GPS), e limita a imagem a 1600 px e 5 MB (ADR-0012).
 - **Entrar no Social exige perfil**, com aviso de que tudo ali é público na rede aberta (ADR-0012).
+- **Moderação antes de publicar** (IA-01, ADR-0013). Foto e comentário passam por um agente de IA. O que ele recusa não é publicado, e o motivo aparece para a pessoa. O agente recebe a foto **já recodificada**, sem GPS. A chave do provedor fica só no servidor, e o log e o banco registram a decisão, nunca o conteúdo.
 - **Série e RPE não vão para o relay como dado solto**: só entram no evento `kind 1301` quando a pessoa escolhe publicar aquele treino (ADR-0004).
 
 ## 3. A tensão: direito ao apagamento × imutabilidade do relay
@@ -45,6 +48,7 @@ Fatos técnicos, sem posição:
 - Emissão de pedido de exclusão (`kind 5`) para treinos, fotos e comentários publicados.
 - Exportação dos dados do usuário (portabilidade, art. 18, V). Hoje o que é público já está nos relays em formato aberto, mas o privado (treinos não publicados) não tem export.
 - Política de retenção de logs e de fotos órfãs.
+- Política de retenção de `moderation_logs` e tela de revisão dos casos `review`.
 
 ## 5. Decisão do grupo
 
@@ -56,4 +60,5 @@ _A escrever pelo time. Perguntas que este documento precisa responder:_
 4. **Texto do consentimento** da primeira publicação e do cadastro de perfil: ele explica bem que é "para sempre"?
 5. **Retenção:** por quanto tempo guardamos logs, fotos e contas inativas?
 6. **Relays de terceiros:** avisamos o usuário de que o conteúdo vai para servidores fora do Brasil e fora do nosso controle?
-7. **Demo 4:** usamos o modo "relay da turma" com allowlist (CONTEXTO §9, questão 8) para não publicar dado de teste em relay público?
+7. **Moderação por IA (ADR-0013):** avisamos na tela de publicação que a foto e o texto passam por um provedor de IA externo (Google)? Qual a base legal para esse envio? Aceitamos que, na camada gratuita, o Google possa usar o conteúdo?
+8. **Demo 4:** usamos o modo "relay da turma" com allowlist (CONTEXTO §9, questão 8) para não publicar dado de teste em relay público?

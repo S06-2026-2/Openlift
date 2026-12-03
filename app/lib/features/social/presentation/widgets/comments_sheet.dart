@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/nostr/nip19.dart';
+import '../../data/moderation_repository.dart';
 import '../../domain/comment.dart';
 import '../comments_controller.dart';
 import '../network_workouts_view.dart' show shortNpub;
@@ -62,6 +63,7 @@ class _CommentsSheet extends ConsumerStatefulWidget {
 class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
   final _controller = TextEditingController();
   bool _sending = false;
+  PublishStage? _stage;
   String? _error;
 
   @override
@@ -85,12 +87,17 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
       _sending = true;
       _error = null;
     });
-    final error = await ref
-        .read(commentsProvider.notifier)
-        .add(widget.target, _controller.text);
+    final error = await ref.read(commentsProvider.notifier).add(
+      widget.target,
+      _controller.text,
+      onStage: (stage) {
+        if (mounted) setState(() => _stage = stage);
+      },
+    );
     if (!mounted) return;
     setState(() {
       _sending = false;
+      _stage = null;
       _error = error;
     });
     if (error == null) _controller.clear();
@@ -200,7 +207,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
               onSubmitted: (_) => _send(),
               decoration: InputDecoration(
                 hintText: 'Escreva um comentário',
+                helperText: _sending ? _stage?.label : null,
                 errorText: _error,
+                errorMaxLines: 3,
                 counterText: '',
                 suffixIcon: _sending
                     ? const Padding(

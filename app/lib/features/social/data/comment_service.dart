@@ -1,6 +1,9 @@
 // Comentários (ADR-0012): `kind 1111` (NIP-22) lidos e publicados direto
 // nos relays. Nada de comentário no Postgres (ADR-0004): a contagem é feita
 // no aparelho, a partir dos eventos com assinatura verificada (RF-51).
+//
+// IA-01: antes de assinar, o texto passa pelo agente de moderação da API.
+// `block` não assina nem publica.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +11,7 @@ import '../../../core/nostr/nostr_kinds.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/nostr_identity_service.dart';
 import '../domain/comment.dart';
+import 'moderation_repository.dart';
 import 'nostr_relay_service.dart';
 import 'post_service.dart' show PostPublishException;
 
@@ -16,12 +20,15 @@ class CommentService {
     required AuthRepository auth,
     required NostrIdentityService identity,
     required NostrRelayService relays,
+    required ModerationRepository moderation,
     DateTime Function()? clock,
   })  : _auth = auth,
         _identity = identity,
         _relays = relays,
+        _moderation = moderation,
         _clock = clock ?? DateTime.now;
 
+  final ModerationRepository _moderation;
   final AuthRepository _auth;
   final NostrIdentityService _identity;
   final NostrRelayService _relays;
@@ -50,9 +57,21 @@ class CommentService {
     return byRoot;
   }
 
-  /// Publica um comentário em [target]. Lança [PostPublishException] se
-  /// nenhum relay aceitar.
-  Future<Comment> publish(CommentTarget target, String text) async {
+  /// Publica um comentário em [target]. Antes, o agente de moderação analisa
+  /// o texto: se recusar, lança [ContentBlockedException] com o motivo e nada
+  /// é assinado. Lança `ApiException` se não der para falar com a API e
+  /// [PostPublishException] se nenhum relay aceitar.
+  Future<Comment> publish(
+    CommentTarget target,
+    String text, {
+    void Function(PublishStage stage)? onStage,
+  }) async {
+    onStage?.call(PublishStage.analyzing);
+    final verdict =
+        await _moderation.checkText(text.trim(), eventId: target.eventId);
+    if (verdict.blocked) throw ContentBlockedException(verdict.reason);
+
+    onStage?.call(PublishStage.publishing);
     final me = await _auth.fetchMe();
     final signer = await _identity.signerFor(me.id);
     final event = signer.sign(CommentEvent.build(
@@ -78,5 +97,6 @@ final commentServiceProvider = Provider<CommentService>(
     auth: ref.watch(authRepositoryProvider),
     identity: ref.watch(nostrIdentityServiceProvider),
     relays: ref.watch(nostrRelayServiceProvider),
+    moderation: ref.watch(moderationRepositoryProvider),
   ),
 );

@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade
 
-Liga cada requisito ao que foi entregue: issue, PR, código e teste. **Atualizada em 17/10/2026**, fim da Sprint 1; linhas RF-02, RF-03, RF-04 e RNF-01 revistas em 27/10/2026 (FE-04); RF-20 a RF-25, RNF-12, RN-01 e RN-08 em 28/10/2026 (FE-05); RF-24, RF-51 e RNF-02 em 28/10/2026 (FE-06); RF-30 em 17/11/2026 (NOSTR-04); RF-31 e RNF-05 em 17/11/2026 (FE-07); RF-32 em 17/11/2026 (FE-08); RF-12 e RF-14 em 17/11/2026 (FE-09); RF-05, RF-33, RF-41, RF-42, RF-54, RN-03 e RNF-12 em 19/11/2026 (dashboard e rede social, ADR-0012); RF-40, RF-42, RF-43, RF-53, RNF-03 e RNF-06 em 22/11/2026 (pendências da Sprint 4). Todo PR que entrega ou avança um requisito atualiza a linha dele (ver [`README.md`](README.md)).
+Liga cada requisito ao que foi entregue: issue, PR, código e teste. **Atualizada em 17/10/2026**, fim da Sprint 1; linhas RF-02, RF-03, RF-04 e RNF-01 revistas em 27/10/2026 (FE-04); RF-20 a RF-25, RNF-12, RN-01 e RN-08 em 28/10/2026 (FE-05); RF-24, RF-51 e RNF-02 em 28/10/2026 (FE-06); RF-30 em 17/11/2026 (NOSTR-04); RF-31 e RNF-05 em 17/11/2026 (FE-07); RF-32 em 17/11/2026 (FE-08); RF-12 e RF-14 em 17/11/2026 (FE-09); RF-05, RF-33, RF-41, RF-42, RF-54, RN-03 e RNF-12 em 19/11/2026 (dashboard e rede social, ADR-0012); RF-40, RF-42, RF-43, RF-53, RNF-03 e RNF-06 em 22/11/2026 (pendências da Sprint 4); RF-36 em 02/12/2026 (IA-01, moderação). Todo PR que entrega ou avança um requisito atualiza a linha dele (ver [`README.md`](README.md)).
 
 Legenda: ✅ feito · 🟡 parcial · ⬜ planejado · 💤 backlog (S/C sem sprint). Sprint "S2" = Sprint 2, e assim por diante. A sprint planejada segue as entregas do [`CONTEXTO.md` §3](../CONTEXTO.md#3-calendário--datas-inegociáveis).
 
@@ -8,7 +8,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ planejado · 💤 backlog (S/C sem spr
 
 | Tipo | Total | ✅ | 🟡 | ⬜ | 💤 |
 |---|---|---|---|---|---|
-| RF | 40 | 23 | 6 | 4 | 7 |
+| RF | 41 | 24 | 6 | 4 | 7 |
 | RNF | 14 | 5 | 7 | 2 | 0 |
 | RN | 9 | 4 | 1 | 3 | 1 |
 
@@ -45,6 +45,7 @@ Os requisitos **M** que ainda não estão feitos são o trabalho das Sprints 2 a
 | RF-33 | S | 🟡 | `feat/fe-perfil-social` · `feat/fe-posts` (ADR-0012) | Página de perfil por `@nome`: foto, bio, nome verificado, Seguir, grade de fotos (`kind 20`) e treinos publicados (`profile_screens.dart`). Faltam as estatísticas públicas | `app/test/features/social/profile_test.dart`, `posts_test.dart` |
 | RF-34 | S | ⬜ S4 | — | Tabela `rankings` (BE-03 #44) | — |
 | RF-35 | C | 💤 | — | — | — |
+| RF-36 | S | ✅ | `feat/ia-01-moderacao` (ADR-0013) | Agente Gemini analisa foto (no `POST /media`) e comentário (`POST /moderation/text`) antes de publicar; `block` recusa com o motivo, falha vira `review`; decisões em `moderation_logs` sem o conteúdo (`moderation_service.py`, `gemini_moderator.py`, `moderation_repository.dart`) | `api/tests/test_moderation.py`, `test_gemini_moderator.py`, `test_media_moderation.py`, `app/test/features/social/moderation_test.dart` |
 | RF-40 | M | ✅ | `feat/be-stats` · `feat/sprint4-pendencias` (BE-11, FE-10) | Cards do Início: volume da semana com variação, treinos no mês e sequência (streak), de `GET /stats/volume` (`dashboard_overview.dart`, `stats_service.py`) | `api/tests/test_stats.py` (streak na virada de mês e semana), `app/test/features/dashboard/dashboard_test.dart` |
 | RF-41 | M | ✅ | `feat/be-stats` · `feat/fe-dashboard` | Mapa de calor grupo muscular × semana (8 semanas) no Início, com o grupo mais treinado no topo (`volume_heatmap_widget.dart`) | `app/test/features/dashboard/dashboard_test.dart`, `api/tests/test_stats.py` |
 | RF-42 | M | ✅ | `feat/be-stats` · `feat/fe-dashboard` · `feat/sprint4-pendencias` | Volume em barras com seletor Semanas (8) \| Meses (6), de `GET /stats/volume?group_by=week\|month` (`volume_chart.dart`) | `api/tests/test_stats.py`, `app/test/features/dashboard/dashboard_test.dart` |

@@ -7,7 +7,8 @@
 //   GET  /profiles/search?q             -> [ProfileOut]
 //   GET  /profiles?pubkeys=a&pubkeys=b  -> [ProfileOut]
 //   GET  /profiles/{username}           -> ProfileOut | 404
-//   POST /media (multipart "file")      -> {url, mime_type, width, height, size_bytes, sha256}
+//   POST /media (multipart "file", "caption") -> {url, mime_type, width, height, size_bytes, sha256}
+//        | 422 inappropriate_content (o agente de moderação recusou; motivo em `detail`)
 
 import 'dart:typed_data';
 
@@ -18,6 +19,9 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/media_model.dart';
 import '../domain/profile_model.dart';
+
+/// Tempo de resposta para chamadas que passam pelo agente de moderação.
+const Duration moderationTimeout = Duration(seconds: 30);
 
 class ProfileRepository {
   ProfileRepository({required ApiClient api}) : _api = api;
@@ -113,13 +117,23 @@ class ProfileRepository {
     });
   }
 
-  Future<UploadedMedia> uploadPhoto(Uint8List bytes, String filename) {
+  /// Envia a foto. A foto e a [caption] passam pelo agente de moderação
+  /// (IA-01); se ele recusar, a [ApiException] traz o motivo dado por ele.
+  Future<UploadedMedia> uploadPhoto(
+    Uint8List bytes,
+    String filename, {
+    String? caption,
+  }) {
     return _guard(() async {
+      final clean = caption?.trim() ?? '';
       final response = await _api.dio.post<dynamic>(
         '/media',
         data: FormData.fromMap({
           'file': MultipartFile.fromBytes(bytes, filename: filename),
+          if (clean.isNotEmpty) 'caption': clean,
         }),
+        // A análise do agente leva alguns segundos além do envio.
+        options: Options(receiveTimeout: moderationTimeout),
       );
       return UploadedMedia.fromJson(response.data as Map<String, dynamic>);
     }, errors: _mediaErrors);
