@@ -107,7 +107,7 @@ Tudo exige `Authorization: Bearer <access_token>`, exceto `/auth/*`, `/health` e
 | GET | `/profiles/availability` | `?username=`: `{username, available}` (nome do próprio usuário conta como livre; fora do formato → 422 `invalid_username`) |
 | GET | `/profiles/search` | `?q=`: perfis cujo `username` começa com `q` ou cujo nome de exibição contém `q`, até 20 |
 | GET | `/profiles` | `?pubkeys=a&pubkeys=b` (até 100): perfis dessas chaves, para nome e foto no feed |
-| GET | `/profiles/{username}` | Perfil público pelo nome (com ou sem `@`); inexistente → 404 |
+| GET | `/profiles/{username}` | Perfil público pelo nome (com ou sem `@`) e agregados `public_stats` calculados apenas de treinos com evento `kind 1301` registrado; não inclui treinos privados; inexistente → 404 |
 | GET | `/.well-known/nostr.json` | NIP-05 (fora de `/api/v1`, público, CORS `*`): `?name=ana` → `{"names": {"ana": "<pubkey hex>"}}` |
 | POST | `/media` | Envia foto (multipart, campo `file`): JPEG/PNG/WebP até 5 MB, recodificada como WebP **sem EXIF/GPS**, lado maior até 1600 px. 201 com `{url, mime_type, width, height, size_bytes, sha256}` para a tag `imeta`. > 5 MB → 413; outro formato → 415 |
 | GET | `/media/{arquivo}` | Foto pública (fora de `/api/v1`), com cache longo |
