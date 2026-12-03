@@ -36,6 +36,30 @@ docker compose run --rm api python -m app.infra.db.seed
 
 O seed é idempotente: subir de novo responde "0 criados" e não duplica nada.
 
+### Preparar contas e treinos de demonstração
+
+Depois que o banco estiver no ar, defina `DEMO_PASSWORD` no terminal e execute o seed. Ele cria `demo-a@openlift.dev` e `demo-b@openlift.dev`, cada uma com cerca de seis semanas de treinos privados usando a biblioteca de exercícios. Reexecutar o comando não duplica os treinos já criados. O seed não publica eventos NOSTR.
+
+Linux/macOS (digita a senha sem exibi-la):
+
+```bash
+read -s DEMO_PASSWORD
+export DEMO_PASSWORD
+docker compose run --rm --no-deps -e DEMO_PASSWORD api python -m app.cli seed-demo
+unset DEMO_PASSWORD
+```
+
+PowerShell:
+
+```powershell
+$secureDemoPassword = Read-Host "Senha das contas de demonstração" -AsSecureString
+$env:DEMO_PASSWORD = [System.Net.NetworkCredential]::new("", $secureDemoPassword).Password
+docker compose run --rm --no-deps -e DEMO_PASSWORD api python -m app.cli seed-demo
+Remove-Item Env:DEMO_PASSWORD
+```
+
+Se `DEMO_PASSWORD` estiver ausente ou vazia, o comando termina com erro antes de abrir uma sessão do banco. Não coloque a senha em arquivos versionados.
+
 ### Conferir
 
 | O quê | Onde | Esperado |
