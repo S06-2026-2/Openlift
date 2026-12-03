@@ -16,4 +16,9 @@ abstract final class AppRoutes {
   static String person(String username) =>
       '/social/u/${Uri.encodeComponent(username)}';
   static const String profile = '/profile';
+
+  /// Editar perfil e perfil público abertos pela aba Perfil voltam para ela.
+  static const String profileEditFromProfile = '$profileEdit?from=profile';
+  static String personFromProfile(String username) =>
+      '${person(username)}?from=profile';
 }

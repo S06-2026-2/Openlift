@@ -25,8 +25,8 @@ Widget _app(FakeAuthRepository repository) {
       secureStorageServiceProvider.overrideWithValue(MemorySecureStorage()),
       nostrRelayServiceProvider.overrideWithValue(FakeNostrRelayService()),
       // A aba Social exige perfil (ADR-0012).
-      profileRepositoryProvider
-          .overrideWithValue(FakeProfileRepository(mine: fakeProfile('eu.mesmo'))),
+      profileRepositoryProvider.overrideWithValue(
+          FakeProfileRepository(mine: fakeProfile('eu.mesmo'))),
     ],
     child: const OpenLiftApp(),
   );
@@ -76,7 +76,7 @@ void main() {
 
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
-    expect(find.text('Perfil em breve'), findsOneWidget);
+    expect(find.text('@eu.mesmo'), findsOneWidget);
 
     await tester.tap(find.text('Sair da conta'));
     await tester.pumpAndSettle();
