@@ -112,8 +112,9 @@ flutter run -d windows
 
 ```bash
 # Backend, de dentro de infra/docker (não precisa do Postgres: usa SQLite em memória)
-docker compose run --rm --no-deps -e ENV=testing -e DATABASE_URL=sqlite:///:memory: api \
-  sh -c "ruff check . && black --check . && mypy . && pytest --cov=app"
+docker compose run --rm --no-deps -e ENV=testing -e DATABASE_URL=sqlite:///:memory: \
+  -e RUN_MIGRATIONS=false api \
+  sh -c "ruff check . && black --check . && mypy . && env -u NOSTR_RELAYS pytest --cov=app"
 
 # Frontend
 cd app
@@ -121,7 +122,7 @@ flutter analyze
 flutter test
 ```
 
-O `-e ENV=testing -e DATABASE_URL=...` é necessário porque o compose injeta `ENV=development` e a URL do Postgres no container.
+`ENV=testing` e `DATABASE_URL=...` substituem os valores de desenvolvimento do compose. `RUN_MIGRATIONS=false` impede o entrypoint de aplicar migrations do Postgres no SQLite temporário. `env -u NOSTR_RELAYS` remove a lista de relays injetada pelo compose durante os testes que verificam os valores padrão da configuração.
 
 ## 4. Resetar o banco
 

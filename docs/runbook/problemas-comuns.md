@@ -23,6 +23,7 @@ Erros que o time já encontrou, com a causa e a correção. Achou um novo? Adici
 | Rota responde 500 com `relation "..." does not exist` | Migrations não aplicadas | `docker compose run --rm api alembic upgrade head` |
 | Seletor de exercício vazio no app | Seed não rodado | `docker compose run --rm api python -m app.infra.db.seed` |
 | Testes do backend tentam conectar no Postgres | Faltou `-e ENV=testing -e DATABASE_URL=sqlite:///:memory:` | Use o comando completo de [`subir-ambiente.md`](subir-ambiente.md#3-testes-mesma-bateria-do-ci) |
+| Teste falha com `sqlite3.OperationalError` durante migrations, ou `test_settings_default_values` recebe relays | O `docker compose run` executa o entrypoint da API (migrations ligadas por padrão) e injeta `NOSTR_RELAYS` do serviço | No comando de testes, passe `-e RUN_MIGRATIONS=false` e rode o pytest com `env -u NOSTR_RELAYS`; veja [`subir-ambiente.md`](subir-ambiente.md#3-testes-mesma-bateria-do-ci) |
 
 ## App ↔ API
 
