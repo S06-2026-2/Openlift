@@ -6,6 +6,7 @@ test_nostr_sync_worker_postgres.py.
 """
 
 import asyncio
+import logging
 from datetime import UTC, date, datetime
 
 import pytest
@@ -72,6 +73,20 @@ def test_like_em_treino_publicado_entra_em_likes(db_session: Session, auth_user:
     assert _likes(db_session) == [(workout["id"], like["pubkey"])]
     row = db_session.scalars(select(Like)).one()
     assert row.created_at.replace(tzinfo=UTC) == datetime.fromtimestamp(1_792_446_000, tz=UTC)
+
+
+def test_worker_loga_event_id_da_reacao_processada(
+    db_session: Session, auth_user: User, caplog: pytest.LogCaptureFixture
+) -> None:
+    workout = _publish(db_session, auth_user)
+    like = make_reaction("fã", workout)
+
+    with caplog.at_level(logging.DEBUG, logger="openlift.worker"):
+        _sync(db_session, FakeRelay([like]))
+
+    records = [record for record in caplog.records if record.message == "Reação NOSTR recebida"]
+    assert len(records) == 1
+    assert records[0].event_id == like["id"]  # type: ignore[attr-defined]
 
 
 def test_dois_kind7_da_mesma_pessoa_no_mesmo_treino_contam_um(
