@@ -43,7 +43,7 @@ class NetworkWorkoutsView extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: pagePadding(constraints, bottom: 96),
           children: [
-            if (own != null) _OwnIdentityCard(npub: own.npub),
+            if (own != null) OwnIdentityCard(npub: own.npub),
             const SizedBox(height: 12),
             const _IdSearch(),
             const SizedBox(height: 20),
@@ -134,8 +134,9 @@ class NetworkWorkoutsView extends ConsumerWidget {
   }
 }
 
-class _OwnIdentityCard extends StatelessWidget {
-  const _OwnIdentityCard({required this.npub});
+/// "Seu ID" com botão de copiar (usado em Treinos → Da rede e no Perfil).
+class OwnIdentityCard extends StatelessWidget {
+  const OwnIdentityCard({super.key, required this.npub});
 
   final String npub;
 

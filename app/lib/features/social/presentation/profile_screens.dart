@@ -58,7 +58,10 @@ class ProfileSetupView extends StatelessWidget {
 }
 
 class ProfileEditScreen extends ConsumerWidget {
-  const ProfileEditScreen({super.key});
+  const ProfileEditScreen({super.key, this.backTo = AppRoutes.feed});
+
+  /// Para onde voltar (e ir depois de salvar): Social ou Perfil.
+  final String backTo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,7 +70,7 @@ class ProfileEditScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Editar perfil'),
-        leading: BackButton(onPressed: () => context.go(AppRoutes.feed)),
+        leading: BackButton(onPressed: () => context.go(backTo)),
       ),
       body: profile.when(
         loading: () => const LoadingIndicator(),
@@ -83,7 +86,7 @@ class ProfileEditScreen extends ConsumerWidget {
                 initial: current,
                 onSaved: (warning) {
                   final messenger = ScaffoldMessenger.of(context);
-                  context.go(AppRoutes.feed);
+                  context.go(backTo);
                   messenger.showSnackBar(
                     SnackBar(content: Text(warning ?? 'Perfil atualizado.')),
                   );
@@ -270,9 +273,16 @@ class ProfileHeader extends StatelessWidget {
 }
 
 class PersonProfileScreen extends ConsumerWidget {
-  const PersonProfileScreen({super.key, required this.username});
+  const PersonProfileScreen({
+    super.key,
+    required this.username,
+    this.backTo = AppRoutes.feed,
+  });
 
   final String username;
+
+  /// Para onde a seta de voltar leva: Social ou Perfil.
+  final String backTo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -281,7 +291,7 @@ class PersonProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('@${normalizeUsername(username)}'),
-        leading: BackButton(onPressed: () => context.go(AppRoutes.feed)),
+        leading: BackButton(onPressed: () => context.go(backTo)),
       ),
       body: profile.when(
         loading: () => const LoadingIndicator(message: 'Carregando perfil...'),
@@ -289,16 +299,17 @@ class PersonProfileScreen extends ConsumerWidget {
           message: profileErrorMessage(error),
           onRetry: () => ref.invalidate(profileByUsernameProvider(username)),
         ),
-        data: (person) => _PersonBody(profile: person),
+        data: (person) => _PersonBody(profile: person, backTo: backTo),
       ),
     );
   }
 }
 
 class _PersonBody extends ConsumerWidget {
-  const _PersonBody({required this.profile});
+  const _PersonBody({required this.profile, required this.backTo});
 
   final SocialProfile profile;
+  final String backTo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -325,7 +336,11 @@ class _PersonBody extends ConsumerWidget {
                     label: 'Editar perfil',
                     icon: Icons.edit_rounded,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () => context.go(AppRoutes.profileEdit),
+                    onPressed: () => context.go(
+                      backTo == AppRoutes.profile
+                          ? AppRoutes.profileEditFromProfile
+                          : AppRoutes.profileEdit,
+                    ),
                   )
                 : FollowButton(pubkey: profile.pubkey),
           ),

@@ -19,19 +19,23 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
-import '../../features/auth/presentation/widgets/import_identity_sheet.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/social/presentation/compose_post_screen.dart';
 import '../../features/social/presentation/feed_screen.dart';
+import '../../features/social/presentation/my_profile_screen.dart';
 import '../../features/social/presentation/profile_screens.dart';
 import '../../features/workouts/presentation/workout_form_screen.dart';
 import '../../features/workouts/presentation/workout_history_screen.dart';
-import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_shell.dart';
-import '../../shared/widgets/coming_soon_view.dart';
 import '../../shared/widgets/loading_indicator.dart';
-import '../../shared/widgets/theme_toggle_button.dart';
 import 'app_routes.dart';
+
+/// Telas abertas pela aba Perfil (`?from=profile`) voltam para ela; as
+/// demais voltam para a Social.
+String _backTo(GoRouterState state) =>
+    state.uri.queryParameters['from'] == 'profile'
+        ? AppRoutes.profile
+        : AppRoutes.feed;
 
 class _RouterRefresh extends ChangeNotifier {
   void notify() => notifyListeners();
@@ -110,12 +114,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.profileEdit,
-        builder: (context, state) => const ProfileEditScreen(),
+        builder: (context, state) => ProfileEditScreen(backTo: _backTo(state)),
       ),
       GoRoute(
         path: '/social/u/:username',
         builder: (context, state) => PersonProfileScreen(
           username: state.pathParameters['username'] ?? '',
+          backTo: _backTo(state),
         ),
       ),
       ShellRoute(
@@ -138,59 +143,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.profile,
-            builder: (context, state) => const _ProfilePlaceholder(),
+            builder: (context, state) => const MyProfileScreen(),
           ),
         ],
       ),
     ],
   );
 });
-
-/// Perfil ainda sem dados reais: mostra o "em breve" e permite sair da conta.
-class _ProfilePlaceholder extends ConsumerWidget {
-  const _ProfilePlaceholder();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Perfil'),
-        actions: const [ThemeToggleButton(), SizedBox(width: 8)],
-      ),
-      body: ComingSoonView(
-        icon: Icons.person_outline_rounded,
-        title: 'Perfil em breve',
-        description: 'Seus dados, sua identidade na rede aberta e as '
-            'preferências do app ficarão aqui.',
-        action: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppButton(
-              label: 'Sair da conta',
-              icon: Icons.logout_rounded,
-              variant: AppButtonVariant.secondary,
-              isFullWidth: false,
-              onPressed: () =>
-                  ref.read(authControllerProvider.notifier).signOut(),
-            ),
-            const SizedBox(height: 8),
-            // Caminho avançado (RF-04), propositalmente discreto (ADR-0005).
-            TextButton(
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final imported = await showImportIdentitySheet(context);
-                if (imported == true) {
-                  messenger.showSnackBar(
-                    const SnackBar(
-                        content: Text('Identidade NOSTR atualizada.')),
-                  );
-                }
-              },
-              child: const Text('Configurações avançadas'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
