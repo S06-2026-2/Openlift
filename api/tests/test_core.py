@@ -8,6 +8,7 @@ Cobre:
 from collections.abc import Generator
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -40,16 +41,35 @@ def test_settings_custom_overrides() -> None:
     settings = Settings(
         database_url="sqlite:///:memory:",
         env="production",
-        jwt_secret="super-secret-key-123",
+        jwt_secret="test-only-secret-with-at-least-32-characters",
         jwt_expiration_minutes=60,
         nostr_relays="wss://relay.damus.io",
     )
 
     # Assert
     assert settings.env == "production"
-    assert settings.jwt_secret == "super-secret-key-123"
+    assert settings.jwt_secret == "test-only-secret-with-at-least-32-characters"
     assert settings.jwt_expiration_minutes == 60
     assert settings.nostr_relays == "wss://relay.damus.io"
+
+
+@pytest.mark.parametrize("secret", ["change-me", "too-short"])
+def test_non_development_settings_reject_placeholder_or_short_jwt_secret(secret: str) -> None:
+    with pytest.raises(ValidationError, match="JWT_SECRET"):
+        Settings(database_url="sqlite:///:memory:", env="production", jwt_secret=secret)
+
+
+def test_non_development_settings_accept_secret_and_custom_cors_regex() -> None:
+    cors_regex = r"^https://demo\.openlift\.dev$"
+    settings = Settings(
+        database_url="sqlite:///:memory:",
+        env="staging",
+        jwt_secret="x" * 32,
+        cors_origin_regex=cors_regex,
+    )
+
+    assert settings.jwt_secret == "x" * 32
+    assert settings.cors_origin_regex == cors_regex
 
 
 def test_get_settings_returns_cached_instance() -> None:
