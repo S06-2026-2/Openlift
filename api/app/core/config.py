@@ -7,7 +7,7 @@ Sprint 3: NOSTR_RELAYS (lista configurável, sem hardcode). Sem Redis (ADR-0011)
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +23,17 @@ class Settings(BaseSettings):
     jwt_expiration_minutes: int = 30
     jwt_refresh_expiration_days: int = 7
     jwt_algorithm: str = "HS256"
+
+    @model_validator(mode="after")
+    def require_non_development_jwt_secret(self) -> "Settings":
+        if self.env.strip().lower() not in {"development", "testing"}:
+            secret = self.jwt_secret.strip()
+            if len(secret) < 32 or secret.casefold() == "change-me":
+                raise ValueError(
+                    "JWT_SECRET must contain at least 32 non-placeholder characters "
+                    "outside development and testing."
+                )
+        return self
 
     # BE-02 — origens liberadas no CORS (Flutter web em localhost:<porta qualquer>)
     cors_origin_regex: str = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
