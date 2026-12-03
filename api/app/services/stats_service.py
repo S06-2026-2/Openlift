@@ -19,11 +19,15 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.nostr import KIND_WORKOUT_RECORD
 from app.domain.models.exercise import Exercise
 from app.domain.models.muscle_group import MuscleGroup
+from app.domain.models.profile import Profile
 from app.domain.models.set import WorkoutSet
+from app.domain.models.shared_event import SharedEvent
 from app.domain.models.user import User
 from app.domain.models.workout import Workout
+from app.domain.schemas.profile import PublicMuscleGroupStatsOut, PublicProfileStatsOut
 from app.domain.schemas.stats import (
     GroupBy,
     HeatmapCellOut,
@@ -226,4 +230,48 @@ def heatmap(db: Session, user: User, date_from: date, date_to: date) -> HeatmapO
         date_to=date_to,
         muscle_groups=[MuscleGroupRef(id=g.id, name=g.name) for g in _all_groups(db)],
         cells=cells,
+    )
+
+
+def public_profile_stats(db: Session, username: str) -> PublicProfileStatsOut:
+    """Aggregate only local workouts represented by a registered kind 1301.
+
+    The subquery is distinct by workout so republishing an edited workout does
+    not count its sets multiple times. A visibility flag alone is not proof that
+    the user successfully chose to publish it.
+    """
+    published_workouts = (
+        select(SharedEvent.workout_id.label("workout_id"))
+        .join(Workout, Workout.id == SharedEvent.workout_id)
+        .join(Profile, Profile.user_id == Workout.user_id)
+        .where(
+            Profile.username == username,
+            SharedEvent.kind == KIND_WORKOUT_RECORD,
+            SharedEvent.workout_id.is_not(None),
+        )
+        .distinct()
+        .subquery()
+    )
+    published_workout_count = db.scalar(select(func.count()).select_from(published_workouts)) or 0
+    group_volume = func.sum(WorkoutSet.weight_kg * WorkoutSet.reps)
+    rows = db.execute(
+        select(MuscleGroup.name, group_volume)
+        .join(Exercise, Exercise.muscle_group_id == MuscleGroup.id)
+        .join(WorkoutSet, WorkoutSet.exercise_id == Exercise.id)
+        .join(Workout, Workout.id == WorkoutSet.workout_id)
+        .where(
+            Workout.id.in_(select(published_workouts.c.workout_id)),
+            WorkoutSet.set_type != "warmup",
+        )
+        .group_by(MuscleGroup.id, MuscleGroup.name)
+        .order_by(group_volume.desc(), MuscleGroup.name)
+    ).all()
+    muscle_groups = [
+        PublicMuscleGroupStatsOut(muscle_group=name, volume_kg=_as_float(Decimal(str(volume or 0))))
+        for name, volume in rows
+    ]
+    return PublicProfileStatsOut(
+        published_workouts=published_workout_count,
+        total_volume_kg=_as_float(sum((Decimal(str(row[1] or 0)) for row in rows), Decimal(0))),
+        muscle_groups=muscle_groups,
     )

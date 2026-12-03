@@ -5,12 +5,15 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.nostr import hex_to_npub
 from app.core.security import create_access_token, hash_password
+from app.domain.models.exercise import Exercise
 from app.domain.models.nostr_identity import NostrIdentity
 from app.domain.models.user import User
+from app.infra.db.seed import seed_exercises
 
 ME = "/api/v1/me/profile"
 PROFILES = "/api/v1/profiles"
@@ -206,6 +209,96 @@ def test_perfil_por_nome(client: TestClient, auth_headers: dict, me: User) -> No
     missing = client.get(f"{PROFILES}/ninguem", headers=auth_headers)
     assert missing.status_code == 404
     assert missing.json()["code"] == "profile_not_found"
+
+
+def test_estatisticas_publicas_ignoram_treinos_sem_evento_publicado(
+    client: TestClient, db_session: Session, auth_headers: dict, me: User
+) -> None:
+    _save(client, auth_headers, username="ana")
+    seed_exercises(db_session)
+    exercise_ids = {exercise.name: exercise.id for exercise in db_session.scalars(select(Exercise))}
+
+    published = client.post(
+        "/api/v1/workouts",
+        headers=auth_headers,
+        json={
+            "date": "2026-12-01",
+            "sets": [
+                {
+                    "exercise_id": exercise_ids["Supino reto"],
+                    "reps": 8,
+                    "weight_kg": 80,
+                    "set_type": "normal",
+                },
+                {
+                    "exercise_id": exercise_ids["Supino reto"],
+                    "reps": 5,
+                    "weight_kg": 100,
+                    "set_type": "warmup",
+                },
+                {
+                    "exercise_id": exercise_ids["Remada curvada"],
+                    "reps": 10,
+                    "weight_kg": 60,
+                    "set_type": "normal",
+                },
+            ],
+        },
+    ).json()
+    private = client.post(
+        "/api/v1/workouts",
+        headers=auth_headers,
+        json={
+            "date": "2026-12-02",
+            "sets": [
+                {
+                    "exercise_id": exercise_ids["Supino reto"],
+                    "reps": 500,
+                    "weight_kg": 1000,
+                    "set_type": "normal",
+                }
+            ],
+        },
+    ).json()
+    # A visibility flag without a registered kind 1301 is not proof of publication.
+    assert (
+        client.patch(
+            f"/api/v1/workouts/{private['id']}",
+            headers=auth_headers,
+            json={"visibility": "published"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/v1/workouts/{published['id']}/publication",
+            headers=auth_headers,
+            json={
+                "event_id": "a" * 64,
+                "pubkey": PUB_A,
+                "d_tag": "123e4567-e89b-42d3-a456-426614174000",
+            },
+        ).status_code
+        == 200
+    )
+
+    response = client.get(f"{PROFILES}/@Ana", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["public_stats"] == {
+        "published_workouts": 1,
+        "total_volume_kg": 1240.0,
+        "muscle_groups": [
+            {"muscle_group": "Peito", "volume_kg": 640.0},
+            {"muscle_group": "Costas", "volume_kg": 600.0},
+        ],
+    }
+
+
+def test_estatisticas_de_perfil_exigem_login(client: TestClient, me: User) -> None:
+    response = client.get(f"{PROFILES}/ana")
+
+    assert response.status_code == 401
 
 
 # ---------------------------------------------------------------------------

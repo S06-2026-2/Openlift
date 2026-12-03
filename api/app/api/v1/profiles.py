@@ -21,10 +21,11 @@ from app.domain.schemas.profile import (
     USERNAME_PATTERN,
     USERNAME_RULE,
     ProfileOut,
+    ProfileWithStatsOut,
     UsernameAvailabilityOut,
     normalize_username,
 )
-from app.services import profile_service
+from app.services import profile_service, stats_service
 
 router = APIRouter()
 
@@ -105,13 +106,19 @@ def get_profiles(
 
 @router.get(
     "/{username}",
-    response_model=ProfileOut,
+    response_model=ProfileWithStatsOut,
     summary="Perfil de uma pessoa",
-    description="Perfil público pelo nome de usuário (com ou sem `@`).",
+    description="Perfil público pelo nome de usuário (com ou sem `@`). `public_stats` agrega "
+    "apenas treinos ligados a eventos kind 1301 registrados como publicados; treinos privados "
+    "e séries de aquecimento não entram nos volumes.",
     responses=error_responses(
         {401: "Não autenticado", 404: "Ninguém com esse nome (`profile_not_found`)"},
         validation=False,
     ),
 )
-def get_profile(username: str, db: DbSession, user: CurrentUser) -> ProfileOut:
-    return profile_service.by_username(db, username)
+def get_profile(username: str, db: DbSession, user: CurrentUser) -> ProfileWithStatsOut:
+    profile = profile_service.by_username(db, username)
+    return ProfileWithStatsOut(
+        **profile.model_dump(),
+        public_stats=stats_service.public_profile_stats(db, profile.username),
+    )

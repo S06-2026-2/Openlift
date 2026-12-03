@@ -86,6 +86,56 @@ class ProfileOut(BaseModel):
     nip05: str = Field(description="Nome verificado no formato NIP-05 (usuario@dominio)")
 
 
+class PublicMuscleGroupStatsOut(BaseModel):
+    muscle_group: str
+    volume_kg: float = Field(ge=0, description="Volume publicado, sem séries de aquecimento")
+
+
+class PublicProfileStatsOut(BaseModel):
+    """Agregados calculados somente dos treinos com evento kind 1301 registrado."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "published_workouts": 12,
+                    "total_volume_kg": 34560.0,
+                    "muscle_groups": [
+                        {"muscle_group": "Peito", "volume_kg": 12800.0},
+                        {"muscle_group": "Costas", "volume_kg": 10400.0},
+                    ],
+                }
+            ]
+        }
+    )
+
+    published_workouts: int = Field(ge=0)
+    total_volume_kg: float = Field(ge=0, description="Volume publicado, sem aquecimentos")
+    muscle_groups: list[PublicMuscleGroupStatsOut] = Field(default_factory=list)
+
+
+class ProfileWithStatsOut(ProfileOut):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    **_EXAMPLE,
+                    "public_stats": {
+                        "published_workouts": 12,
+                        "total_volume_kg": 34560.0,
+                        "muscle_groups": [
+                            {"muscle_group": "Peito", "volume_kg": 12800.0},
+                            {"muscle_group": "Costas", "volume_kg": 10400.0},
+                        ],
+                    },
+                }
+            ]
+        }
+    )
+
+    public_stats: PublicProfileStatsOut
+
+
 class UsernameAvailabilityOut(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={"examples": [{"username": "ana.treina", "available": False}]}
