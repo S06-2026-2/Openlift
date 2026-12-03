@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app import __version__
 from app.api.deps import DbSession
 from app.api.v1.media import MediaDir
 from app.api.v1.router import api_router
@@ -28,7 +29,7 @@ configure_logging(get_settings().log_level)
 
 app = FastAPI(
     title="OpenLift API",
-    version="0.1.0",
+    version=__version__,
     description="API do OpenLift: identidade, treinos, histórico e agregações. "
     "Use **Authorize** com o `access_token` do `/api/v1/auth/login` para as rotas protegidas.",
     openapi_tags=[
