@@ -122,6 +122,11 @@ async def sync_reactions(db: Session, client: RelayClient) -> SyncResult:
     if not event_ids:
         return SyncResult(shared_events=0, reactions=0, new_likes=0)
     reactions = await client.fetch(reaction_filters(event_ids))
+    for reaction in reactions:
+        logger.debug(
+            "Reação NOSTR recebida",
+            extra={"event_id": reaction["id"]},
+        )
     new_likes = project_likes(db, reactions, set(event_ids))
     db.commit()
     result = SyncResult(len(event_ids), len(reactions), new_likes)
