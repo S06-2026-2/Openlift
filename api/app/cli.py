@@ -10,10 +10,12 @@ passo em docs/runbook/replay.md.
 import argparse
 import asyncio
 import logging
+import os
 import sys
 from collections.abc import Sequence
 
 from app.infra.nostr.relay_client import RelayClient
+from app.services.demo_seed_service import seed_demo
 from app.services.replay_service import ReplayAborted, ReplayResult, replay_likes
 
 
@@ -45,6 +47,28 @@ def _replay(dry_run: bool) -> int:
     return 0
 
 
+def _seed_demo() -> int:
+    password = os.environ.get("DEMO_PASSWORD")
+    if not password:
+        print(
+            "Seed da demo cancelado: defina a variável de ambiente DEMO_PASSWORD.",
+            file=sys.stderr,
+        )
+        return 1
+
+    from app.infra.db.session import SessionLocal
+
+    with SessionLocal() as db:
+        result = seed_demo(db, password)
+    print(
+        "Seed da demo concluído: "
+        f"{result.accounts_created} contas criadas, "
+        f"{result.workouts_created} treinos criados, "
+        f"{result.workouts_existing} treinos já existentes."
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -52,10 +76,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         "replay", help="Apaga o cache de likes e reconstrói a partir dos relays (RF-53)"
     )
     replay.add_argument("--dry-run", action="store_true", help="Calcula sem gravar nada no banco")
+    commands.add_parser(
+        "seed-demo", help="Cria as contas de demonstração e treinos privados de exemplo"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     if args.command == "replay":
         return _replay(args.dry_run)
+    if args.command == "seed-demo":
+        return _seed_demo()
     return 2  # pragma: no cover — o argparse já recusa comando desconhecido
 
 

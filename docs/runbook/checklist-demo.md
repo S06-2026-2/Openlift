@@ -20,7 +20,8 @@ Num computador que **não** é o de quem desenvolve (ou num clone limpo em outra
 
 - [ ] Banco zerado (`docker compose down -v`) e migrations + seed aplicados
 - [ ] Contas de demo criadas, com nomes óbvios (`demo-a@openlift.dev`, `demo-b@openlift.dev`) e senha anotada **fora** do repositório
-- [ ] Treinos de exemplo registrados nas contas, para o histórico não aparecer vazio
+- [ ] `DEMO_PASSWORD` definida no terminal e `docker compose run --rm --no-deps -e DEMO_PASSWORD api python -m app.cli seed-demo` executado (instruções para entrada sem exibir a senha em [`subir-ambiente.md`](subir-ambiente.md#preparar-contas-e-treinos-de-demonstração))
+- [ ] Dashboard das duas contas mostra volume, mapa de calor e streak com os treinos do seed
 - [ ] Se o app for aberto pelo celular: `API_URL` apontando para o IP da máquina e `CORS_ORIGIN_REGEX` liberando essa origem (ver [problemas comuns](problemas-comuns.md#app--api))
 - [ ] Relays configurados respondendo (a partir da Demo 3)
 - [ ] Fluxo completo da demo executado uma vez, do início ao fim, por quem vai apresentar
