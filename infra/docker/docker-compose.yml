@@ -39,7 +39,8 @@ services:
     restart: unless-stopped
     environment: &api-env
       DATABASE_URL: postgresql+psycopg://openlift:openlift@db:5432/openlift
-      ENV: development
+      ENV: ${ENV:-development}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
       RUN_MIGRATIONS: "true"
       NOSTR_RELAYS: ${NOSTR_RELAYS:-wss://relay.damus.io,wss://nos.lol,wss://relay.primal.net}
       # Agente de moderação (IA-01): desligado por padrão. Para ligar:
