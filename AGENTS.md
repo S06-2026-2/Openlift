@@ -106,6 +106,8 @@ Instruções passo a passo para tarefas recorrentes, em [`.agents/skills/`](.age
 | [`validar-evento-nostr`](.agents/skills/validar-evento-nostr/SKILL.md) | Conferir um evento NOSTR (estrutura, assinatura, mini-NIP) |
 | [`revisar-pr`](.agents/skills/revisar-pr/SKILL.md) | Revisar um PR contra as regras do projeto |
 | [`escrever-adr`](.agents/skills/escrever-adr/SKILL.md) | Rascunhar um ADR de decisão já tomada |
+| [`adr-para-issues`](.agents/skills/adr-para-issues/SKILL.md) | Quebrar um ADR em issues pequenas |
+| [`publicar-issues-github`](.agents/skills/publicar-issues-github/SKILL.md) | Publicar as issues no GitHub com `gh` |
 
 ## Uso de IA
 
